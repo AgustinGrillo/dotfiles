@@ -1,4 +1,6 @@
 # Reference: https://github.com/i3/i3/blob/next/etc/config
+config-version = 2
+
 start-at-login = true
 after-startup-command = [
   # 'exec-and-forget borders active_color=0xff85929e inactive_color=0xff494d64 width=4.0 hidpi=on'
@@ -16,9 +18,26 @@ default-root-container-layout = 'tiles'
 # Mouse follows focus when focused monitor changes
 on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 
+# Automatically fullscreen a non-floating window when it is the only window
+# in the focused workspace.
+on-focus-changed = ['''exec-and-forget
+count="$(aerospace list-windows --workspace focused --count)"
+layout="$(aerospace list-windows --focused --format '%{window-layout}')"
+
+if [ "$count" -eq 1 ] && [ "$layout" != floating ]; then
+    aerospace fullscreen on --no-outer-gaps
+fi
+''']
+
 # You can effectively turn off macOS "Hide application" (cmd-h) feature by toggling this flag
 # Useful if you don't use this macOS feature, but accidentally hit cmd-h or cmd-alt-h key
 automatically-unhide-macos-hidden-apps = true
+
+# Keep workspaces alive after their last window is closed.
+persistent-workspaces = [
+    '1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
+    '11', '12', '13', '14', '15', '16', '17', '18', '19', '20',
+]
 
 [exec]
     inherit-env-vars = true
@@ -47,8 +66,16 @@ automatically-unhide-macos-hidden-apps = true
     alt-ctrl-cmd-a = 'exec-and-forget open -n /System/Applications/Launchpad.app'
     alt-ctrl-cmd-m = '''exec-and-forget open -n /System/Applications/'System Settings.app''''
 
-    alt-ctrl-cmd-s = 'exec-and-forget aerospace list-windows --all --format "%{workspace}%{right-padding} | %{app-name}%{right-padding}  (%{window-id})" | choose | cut -d"(" -f2 | cut -d")" -f1 | xargs -I {} aerospace focus --window-id {}'
-    alt-ctrl-cmd-d = 'exec-and-forget aerospace list-windows --workspace focused --format "%{workspace}%{right-padding} | %{app-name}%{right-padding}  (%{window-id})" | choose | cut -d"(" -f2 | cut -d")" -f1 | xargs -I {} aerospace focus --window-id {}'
+    alt-ctrl-cmd-s = '''exec-and-forget
+windows="$(aerospace list-windows --all --format '%{window-id}%{tab}%{workspace}%{right-padding} | %{app-name}%{right-padding} | %{window-title}')"
+index="$(printf '%s\n' "$windows" | cut -f2- | choose -i)"
+[ -n "$index" ] && id="$(printf '%s\n' "$windows" | sed -n "$((index + 1))p" | cut -f1)" && aerospace focus --window-id "$id"
+'''
+    alt-ctrl-cmd-d = '''exec-and-forget
+windows="$(aerospace list-windows --workspace focused --format '%{window-id}%{tab}%{workspace}%{right-padding} | %{app-name}%{right-padding} | %{window-title}')"
+index="$(printf '%s\n' "$windows" | cut -f2- | choose -i)"
+[ -n "$index" ] && id="$(printf '%s\n' "$windows" | sed -n "$((index + 1))p" | cut -f1)" && aerospace focus --window-id "$id"
+'''
 
     # TODO: Screenshot bindings
     # alt-ctrl-cmd-p = '''exec-and-forget screencapture ~/Pictures/test.jpg''''
@@ -121,8 +148,16 @@ automatically-unhide-macos-hidden-apps = true
     alt-ctrl-cmd-a = 'exec-and-forget open -n /System/Applications/Launchpad.app'
     alt-ctrl-cmd-m = '''exec-and-forget open -n /System/Applications/'System Settings.app''''
 
-    alt-ctrl-cmd-s = 'exec-and-forget aerospace list-windows --all --format "%{workspace}%{right-padding} | %{app-name}%{right-padding}  (%{window-id})" | choose | cut -d"(" -f2 | cut -d")" -f1 | xargs -I {} aerospace focus --window-id {}'
-    alt-ctrl-cmd-d = 'exec-and-forget aerospace list-windows --workspace focused --format "%{workspace}%{right-padding} | %{app-name}%{right-padding}  (%{window-id})" | choose | cut -d"(" -f2 | cut -d")" -f1 | xargs -I {} aerospace focus --window-id {}'
+    alt-ctrl-cmd-s = '''exec-and-forget
+windows="$(aerospace list-windows --all --format '%{window-id}%{tab}%{workspace}%{right-padding} | %{app-name}%{right-padding} | %{window-title}')"
+index="$(printf '%s\n' "$windows" | cut -f2- | choose -i)"
+[ -n "$index" ] && id="$(printf '%s\n' "$windows" | sed -n "$((index + 1))p" | cut -f1)" && aerospace focus --window-id "$id"
+'''
+    alt-ctrl-cmd-d = '''exec-and-forget
+windows="$(aerospace list-windows --workspace focused --format '%{window-id}%{tab}%{workspace}%{right-padding} | %{app-name}%{right-padding} | %{window-title}')"
+index="$(printf '%s\n' "$windows" | cut -f2- | choose -i)"
+[ -n "$index" ] && id="$(printf '%s\n' "$windows" | sed -n "$((index + 1))p" | cut -f1)" && aerospace focus --window-id "$id"
+'''
 
     # TODO: Screenshot bindings
     # alt-ctrl-cmd-p = '''exec-and-forget screencapture ~/Pictures/test.jpg''''
@@ -183,29 +218,6 @@ automatically-unhide-macos-hidden-apps = true
     alt-ctrl-cmd-shift-0 = 'move-node-to-workspace 10 --focus-follows-window'
 
 
-[workspace-to-monitor-force-assignment]
-    # Non-main monitor in case when there are only two monitors
-    1 = 'main'                  
-    2 = 'main'                  
-    3 = 'main'                 
-    4 = 'main'                  
-    5 = 'main'                
-    6 = 'main'
-    7 = 'main'
-    8 = 'main'
-    9 = 'main'
-    10 = 'main'
-    11 = 'main'                  
-    12 = 'main'                  
-    13 = 'main'                 
-    14 = 'main'                  
-    15 = 'main'                
-    16 = 'main'
-    17 = 'main'
-    18 = 'main'
-    19 = 'main'
-    20 = 'main'
-
 [mode.resize.binding]
     h = 'resize width -50'
     j = 'resize height +50'
@@ -213,4 +225,3 @@ automatically-unhide-macos-hidden-apps = true
     l = 'resize width +50'
     enter = 'mode main'
     esc = 'mode main'
-
