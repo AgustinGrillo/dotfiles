@@ -103,7 +103,7 @@ index="$(printf '%s\n' "$windows" | cut -f2- | choose -i)"
 
     # alt-ctrl-cmd-s = 'layout v_accordion' # 'layout stacking' in i3
     alt-ctrl-cmd-w = 'layout h_accordion' # 'layout tabbed' in i3
-    alt-ctrl-cmd-e = 'layout tiles horizontal vertical' # 'layout toggle split' in i3
+    alt-ctrl-cmd-e = ['fullscreen off', 'layout tiles horizontal vertical'] # Reveal the split even when a window is fullscreen.
 
     alt-ctrl-cmd-shift-f = 'layout floating tiling' # 'floating toggle' in i3
 
@@ -185,7 +185,7 @@ index="$(printf '%s\n' "$windows" | cut -f2- | choose -i)"
 
     # alt-ctrl-cmd-s = 'layout v_accordion' # 'layout stacking' in i3
     alt-ctrl-cmd-w = 'layout h_accordion' # 'layout tabbed' in i3
-    alt-ctrl-cmd-e = 'layout tiles horizontal vertical' # 'layout toggle split' in i3
+    alt-ctrl-cmd-e = ['fullscreen off', 'layout tiles horizontal vertical'] # Reveal the split even when a window is fullscreen.
 
     alt-ctrl-cmd-shift-f = 'layout floating tiling' # 'floating toggle' in i3
 
