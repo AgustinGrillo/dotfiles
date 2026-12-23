@@ -1,0 +1,80 @@
+#!/bin/bash
+# Hyper+D starts on the current workspace, Hyper+S starts on all workspaces.
+set -euo pipefail
+
+pick_window() {
+    local scope=$1 label toggle
+    export picker_dir=$2
+    export local_label=" Workspace $3 "
+    label=$local_label
+    if [[ $scope == all ]]; then
+        label=' All workspaces '
+    fi
+
+    # Keep the query when changing scope, including when there are no matches.
+    read -r -d '' toggle <<'TOGGLE' || true
+case "$FZF_BORDER_LABEL" in
+    *'All workspaces'*) echo 'reload-sync(cat "$picker_dir/current")+transform-border-label(echo "$local_label")' ;;
+    *)                  echo 'reload-sync(cat "$picker_dir/all")+change-border-label( All workspaces )' ;;
+esac
+TOGGLE
+
+    unset FZF_DEFAULT_OPTS FZF_DEFAULT_OPTS_FILE
+    fzf --ansi --sync --layout=reverse --cycle --highlight-line --gutter=' ' \
+        --delimiter=$'\t' --with-nth=2.. --accept-nth=1 --with-shell='/bin/sh -c' \
+        --border=rounded --border-label="$label" --border-label-pos=3 \
+        --padding=0,1 --prompt='› ' --ghost='Find a window…' --info=right --pointer='❯' \
+        --color='fg:#e3e3e3,fg+:#ffffff,bg+:#343f59,hl:#81d4ee,hl+:#81d4ee' \
+        --color='border:#585e74,label:#a7bdfb:bold,prompt:#81d4ee,pointer:#81d4ee' \
+        --color='info:#a7bdfb,separator:#444e66,footer:#aab5cf,footer-border:#444e66' \
+        --footer='Tab  Here / all     ↑↓  Move     Enter  Focus     Esc  Close' \
+        --bind='ctrl-j:down,ctrl-k:up' --bind="tab:transform:$toggle" \
+        < "$picker_dir/$scope" > "$picker_dir/selection" || [[ $? == 130 ]]
+}
+
+case ${1:-} in
+    --panel) pick_window "$2" "$3" "$4"; exit ;;
+    current|all) scope=$1 ;;
+    *) echo "Usage: $0 current|all" >&2; exit 2 ;;
+esac
+
+# Take one snapshot before opening Kitty so the panel cannot list itself.
+dir=$(mktemp -d)
+trap 'rm -f "$dir/current" "$dir/all" "$dir/workspace" "$dir/selection"; rmdir "$dir"' EXIT
+: > "$dir/current"
+aerospace list-windows --all --json \
+    --format '%{window-id} %{workspace} %{workspace-is-focused} %{app-name} %{window-title}' |
+    jq -r '
+        def clean: gsub("[[:cntrl:]]"; " ");
+        sort_by(.workspace | tonumber? // .)[] |
+        [.["window-id"], .workspace, .["workspace-is-focused"],
+         .["app-name"], (.["window-title"] // "")] | map(tostring | clean) | join("\t")
+    ' |
+    awk -F '\t' -v dir="$dir" '{
+        row = sprintf("\033[1m%-13s\033[0m  %s", $4, $5)
+        printf "%s\t\033[38;2;167;189;251m%2s\033[0m   %s\n", $1, $2, row
+        if ($3 == "true") {
+            printf "%s\t%s\n", $1, row > (dir "/current")
+            if (!found++) print $2 > (dir "/workspace")
+        }
+    }' > "$dir/all"
+
+# An empty workspace has no row in the snapshot. Tab can still open the full list.
+if [[ -s $dir/workspace ]]; then
+    read -r workspace < "$dir/workspace"
+else
+    workspace=$(aerospace list-workspaces --focused --format '%{workspace}')
+fi
+
+script=$0
+[[ $script == /* ]] || script="$PWD/$script"
+kitten panel --edge=center-sized --columns=72 --lines=15 \
+    --layer=overlay --focus-policy=on-demand \
+    -o macos_quit_when_last_window_closed=yes -o macos_hide_from_tasks=yes \
+    /bin/bash "$script" --panel "$scope" "$dir" "$workspace"
+
+# Focus after Kitty has closed. Esc and closing the panel leave no selection.
+if [[ -s $dir/selection ]]; then
+    read -r id < "$dir/selection"
+    [[ $id =~ ^[0-9]+$ ]] && aerospace focus --window-id "$id"
+fi
