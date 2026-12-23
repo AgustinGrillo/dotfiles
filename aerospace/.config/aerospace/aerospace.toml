@@ -10,24 +10,24 @@ after-startup-command = [
 enable-normalization-flatten-containers = false
 enable-normalization-opposite-orientation-for-nested-containers = false
 
-accordion-padding = 50
-
-# Possible values: tiles|accordion
-default-root-container-layout = 'tiles'
+# Stack windows like i3 tabs and use the full available area.
+accordion-padding = 0
+default-root-container-layout = 'accordion'
+default-root-container-orientation = 'horizontal'
 
 # Mouse follows focus when focused monitor changes
 on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 
-# Fullscreen a lone tiled window using one snapshot of the focused workspace.
-on-focus-changed = ['''exec-and-forget
-windows="$(aerospace list-windows --workspace focused --format '%{window-id} %{window-layout} %{window-is-fullscreen}')" || exit 1
-[[ -n "$windows" && "$windows" != *$'\n'* ]] || exit 0
-
-read -r window_id layout is_fullscreen <<< "$windows"
-if [[ "$layout" != floating && "$is_fullscreen" == false ]]; then
-    exec aerospace fullscreen on --window-id "$window_id" --no-outer-gaps
-fi
-''']
+# Uncomment this block to restore automatic fullscreen for a lone tiled window.
+# on-focus-changed = ['''exec-and-forget
+# windows="$(aerospace list-windows --workspace focused --format '%{window-id} %{window-layout} %{window-is-fullscreen}')" || exit 1
+# [[ -n "$windows" && "$windows" != *$'\n'* ]] || exit 0
+#
+# read -r window_id layout is_fullscreen <<< "$windows"
+# if [[ "$layout" != floating && "$is_fullscreen" == false ]]; then
+#     exec aerospace fullscreen on --window-id "$window_id" --no-outer-gaps
+# fi
+# ''']
 
 # You can effectively turn off macOS "Hide application" (cmd-h) feature by toggling this flag
 # Useful if you don't use this macOS feature, but accidentally hit cmd-h or cmd-alt-h key
@@ -46,12 +46,12 @@ persistent-workspaces = [
     PATH = '/opt/homebrew/bin:/opt/homebrew/sbin:${PATH}'
 
 [gaps]
-    inner.horizontal = 10
-    inner.vertical =   10
-    outer.left =       10
-    outer.bottom =     10
-    outer.top =        10
-    outer.right =      10
+    inner.horizontal = 6
+    inner.vertical =   6
+    outer.left =       0
+    outer.bottom =     0
+    outer.top =        0
+    outer.right =      0
 
 [mode.main.binding]
     # Mode switch
@@ -124,16 +124,16 @@ index="$(printf '%s\n' "$windows" | cut -f2- | choose -i)"
     alt-ctrl-cmd-9 = 'workspace 9'
     alt-ctrl-cmd-0 = 'workspace 10'
 
-    alt-ctrl-cmd-shift-1 = 'move-node-to-workspace 1 --focus-follows-window'
-    alt-ctrl-cmd-shift-2 = 'move-node-to-workspace 2 --focus-follows-window'
-    alt-ctrl-cmd-shift-3 = 'move-node-to-workspace 3 --focus-follows-window'
-    alt-ctrl-cmd-shift-4 = 'move-node-to-workspace 4 --focus-follows-window'
-    alt-ctrl-cmd-shift-5 = 'move-node-to-workspace 5 --focus-follows-window'
-    alt-ctrl-cmd-shift-6 = 'move-node-to-workspace 6 --focus-follows-window'
-    alt-ctrl-cmd-shift-7 = 'move-node-to-workspace 7 --focus-follows-window'
-    alt-ctrl-cmd-shift-8 = 'move-node-to-workspace 8 --focus-follows-window'
-    alt-ctrl-cmd-shift-9 = 'move-node-to-workspace 9 --focus-follows-window'
-    alt-ctrl-cmd-shift-0 = 'move-node-to-workspace 10 --focus-follows-window'
+    alt-ctrl-cmd-shift-1 = 'move-node-to-workspace 1'
+    alt-ctrl-cmd-shift-2 = 'move-node-to-workspace 2'
+    alt-ctrl-cmd-shift-3 = 'move-node-to-workspace 3'
+    alt-ctrl-cmd-shift-4 = 'move-node-to-workspace 4'
+    alt-ctrl-cmd-shift-5 = 'move-node-to-workspace 5'
+    alt-ctrl-cmd-shift-6 = 'move-node-to-workspace 6'
+    alt-ctrl-cmd-shift-7 = 'move-node-to-workspace 7'
+    alt-ctrl-cmd-shift-8 = 'move-node-to-workspace 8'
+    alt-ctrl-cmd-shift-9 = 'move-node-to-workspace 9'
+    alt-ctrl-cmd-shift-0 = 'move-node-to-workspace 10'
 
 [mode.personal.binding]
     # Mode switch
@@ -206,16 +206,16 @@ index="$(printf '%s\n' "$windows" | cut -f2- | choose -i)"
     alt-ctrl-cmd-9 = 'workspace 9'
     alt-ctrl-cmd-0 = 'workspace 10'
 
-    alt-ctrl-cmd-shift-1 = 'move-node-to-workspace 11 --focus-follows-window'
-    alt-ctrl-cmd-shift-2 = 'move-node-to-workspace 12 --focus-follows-window'
-    alt-ctrl-cmd-shift-3 = 'move-node-to-workspace 13 --focus-follows-window'
-    alt-ctrl-cmd-shift-4 = 'move-node-to-workspace 14 --focus-follows-window'
-    alt-ctrl-cmd-shift-5 = 'move-node-to-workspace 15 --focus-follows-window'
-    alt-ctrl-cmd-shift-6 = 'move-node-to-workspace 6 --focus-follows-window'
-    alt-ctrl-cmd-shift-7 = 'move-node-to-workspace 7 --focus-follows-window'
-    alt-ctrl-cmd-shift-8 = 'move-node-to-workspace 8 --focus-follows-window'
-    alt-ctrl-cmd-shift-9 = 'move-node-to-workspace 9 --focus-follows-window'
-    alt-ctrl-cmd-shift-0 = 'move-node-to-workspace 10 --focus-follows-window'
+    alt-ctrl-cmd-shift-1 = 'move-node-to-workspace 11'
+    alt-ctrl-cmd-shift-2 = 'move-node-to-workspace 12'
+    alt-ctrl-cmd-shift-3 = 'move-node-to-workspace 13'
+    alt-ctrl-cmd-shift-4 = 'move-node-to-workspace 14'
+    alt-ctrl-cmd-shift-5 = 'move-node-to-workspace 15'
+    alt-ctrl-cmd-shift-6 = 'move-node-to-workspace 6'
+    alt-ctrl-cmd-shift-7 = 'move-node-to-workspace 7'
+    alt-ctrl-cmd-shift-8 = 'move-node-to-workspace 8'
+    alt-ctrl-cmd-shift-9 = 'move-node-to-workspace 9'
+    alt-ctrl-cmd-shift-0 = 'move-node-to-workspace 10'
 
 # Separate resize modes let Enter and Esc return to the originating mode.
 [mode.resize.binding]
