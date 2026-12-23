@@ -137,7 +137,7 @@ index="$(printf '%s\n' "$windows" | cut -f2- | choose -i)"
 
 [mode.personal.binding]
     # Mode switch
-    alt-ctrl-cmd-r = 'mode resize'
+    alt-ctrl-cmd-r = 'mode resize-personal'
     alt-ctrl-cmd-p = 'mode main'
 
     # Launch apps
@@ -211,13 +211,13 @@ index="$(printf '%s\n' "$windows" | cut -f2- | choose -i)"
     alt-ctrl-cmd-shift-3 = 'move-node-to-workspace 13 --focus-follows-window'
     alt-ctrl-cmd-shift-4 = 'move-node-to-workspace 14 --focus-follows-window'
     alt-ctrl-cmd-shift-5 = 'move-node-to-workspace 15 --focus-follows-window'
-    alt-ctrl-cmd-shift-6 = 'move-node-to-workspace 16 --focus-follows-window'
-    alt-ctrl-cmd-shift-7 = 'move-node-to-workspace 17 --focus-follows-window'
+    alt-ctrl-cmd-shift-6 = 'move-node-to-workspace 6 --focus-follows-window'
+    alt-ctrl-cmd-shift-7 = 'move-node-to-workspace 7 --focus-follows-window'
     alt-ctrl-cmd-shift-8 = 'move-node-to-workspace 8 --focus-follows-window'
     alt-ctrl-cmd-shift-9 = 'move-node-to-workspace 9 --focus-follows-window'
     alt-ctrl-cmd-shift-0 = 'move-node-to-workspace 10 --focus-follows-window'
 
-
+# Separate resize modes let Enter and Esc return to the originating mode.
 [mode.resize.binding]
     h = 'resize width -50'
     j = 'resize height +50'
@@ -225,3 +225,11 @@ index="$(printf '%s\n' "$windows" | cut -f2- | choose -i)"
     l = 'resize width +50'
     enter = 'mode main'
     esc = 'mode main'
+
+[mode.resize-personal.binding]
+    h = 'resize width -50'
+    j = 'resize height +50'
+    k = 'resize height -50'
+    l = 'resize width +50'
+    enter = 'mode personal'
+    esc = 'mode personal'
