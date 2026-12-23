@@ -18,14 +18,14 @@ default-root-container-layout = 'tiles'
 # Mouse follows focus when focused monitor changes
 on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 
-# Automatically fullscreen a non-floating window when it is the only window
-# in the focused workspace.
+# Fullscreen a lone tiled window using one snapshot of the focused workspace.
 on-focus-changed = ['''exec-and-forget
-count="$(aerospace list-windows --workspace focused --count)"
-layout="$(aerospace list-windows --focused --format '%{window-layout}')"
+windows="$(aerospace list-windows --workspace focused --format '%{window-id} %{window-layout} %{window-is-fullscreen}')" || exit 1
+[[ -n "$windows" && "$windows" != *$'\n'* ]] || exit 0
 
-if [ "$count" -eq 1 ] && [ "$layout" != floating ]; then
-    aerospace fullscreen on --no-outer-gaps
+read -r window_id layout is_fullscreen <<< "$windows"
+if [[ "$layout" != floating && "$is_fullscreen" == false ]]; then
+    exec aerospace fullscreen on --window-id "$window_id" --no-outer-gaps
 fi
 ''']
 
